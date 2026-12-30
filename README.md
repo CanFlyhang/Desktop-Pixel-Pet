@@ -116,14 +116,15 @@ README.md
 ## 🛠 开发文档（面向开发者）
 
 ### 开发环境与依赖
-- Python 3.8+（推荐 3.10/3.11）
+- Python 3.8+（推荐 3.10/3.11；`mediapipe` 对 Python 版本较敏感，过新的版本可能暂无官方 wheel）
 - Windows 优先支持透明悬浮窗（pywin32），macOS/Linux 自动降级为 Tkinter 顶层窗
-- 依赖安装（Windows）：
+- 依赖安装（与 `requirements.txt` 保持一致）：
 
 ```bash
-pip install pygame pillow pywin32
+pip install -r requirements.txt
 ```
 
+- 疲劳检测需要**可用摄像头**（`opencv-python` + `mediapipe`）；无摄像头、摄像头被占用或依赖缺失时会自动降级为 `NORMAL`（仅绿色轮廓），不影响其他功能
 - 资源说明：
   - 像素宠物帧数据：`assets/pets/*.json`
   - 本地数据：`data/*.json`（用户、宠物配置等）
@@ -142,7 +143,7 @@ python main.py
 ### 核心模块与职责
 - core/pet.py：宠物动画与互动入口，负责帧轮换、随机互动动作
 - core/float_window.py：悬浮窗载体，负责置顶、透明、拖拽、右键菜单、问候气泡与视觉/音频提示
-- core/fatigue_detector.py：疲劳检测状态机（示例），输出三种状态
+- core/fatigue_detector.py：疲劳检测状态机，后台线程读取摄像头（mediapipe 人脸关键点 + 眼睛开合比），输出三种状态；无摄像头或依赖缺失时降级为 NORMAL
   - NORMAL：绿色轮廓常亮
   - FATIGUE：红色轮廓闪烁、循环播放疲劳音频
   - NO_FACE：黄色轮廓闪烁、循环播放无脸提示音频
